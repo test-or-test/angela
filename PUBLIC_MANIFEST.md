@@ -14,6 +14,7 @@
 | `telegram/handler_pre` | ready | приём входящего |
 | `telegram/handler_generate` | ready | поток генерации |
 | `telegram/handler_finish` | ready | финал ответа |
+| `telegram/handler_text` | ready | публичный поток хода |
 | `angela_core/persona_helpers` | ready | время, surface-кэш, память |
 | `modules/memory` | stub | RAG, эпизоды, дневник |
 | `modules/mood` | stub | настроение и отношения |
