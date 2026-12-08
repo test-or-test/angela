@@ -13,6 +13,7 @@
 - `novelty` — семантические дубли;
 - `history_clean` — фильтр self-priming;
 - `state_layer` — единый снимок состояния;
-- `decision_engine` — valence и выбор действия.
+- `decision_engine` — valence и выбор действия;
+- `rate_limiter` — окно и блокировка.
 
 Зависимости подключаются из полного проекта; личные данные сюда не входят.
