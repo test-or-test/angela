@@ -5,19 +5,14 @@
 """
 import logging
 import os
-import time
 from typing import Dict, List, Tuple
 
-from modules.context_manager import (
-    BlockKind,
-    ContextBlock,
-    _GROUP_HEADERS,
-    _INNER_TAGS,
-    _MEMORY_TAGS,
-    _TALK_TAGS,
-    _estimate_tokens,
-    _tag_group,
-)
+
+def _cm():
+    # Ленивый импорт: иначе получается цикл context_manager ↔ context_assemble.
+    from modules import context_manager
+    return context_manager
+
 
 log = logging.getLogger("context_manager")
 
@@ -36,10 +31,10 @@ class ContextAssembleMixin:
         'budget', 'dropped', 'kinds' (count by kind) and 'blocks' (per-tag
         token estimate) — used by /debug_context and CTX: log.
         """
-        static = [b for b in self.blocks if b.kind == BlockKind.STATIC]
-        delta = [b for b in self.blocks if b.kind == BlockKind.DELTA]
-        dynamic = [b for b in self.blocks if b.kind == BlockKind.DYNAMIC]
-        ephemeral = [b for b in self.blocks if b.kind == BlockKind.EPHEMERAL]
+        static = [b for b in self.blocks if b.kind == _cm().BlockKind.STATIC]
+        delta = [b for b in self.blocks if b.kind == _cm().BlockKind.DELTA]
+        dynamic = [b for b in self.blocks if b.kind == _cm().BlockKind.DYNAMIC]
+        ephemeral = [b for b in self.blocks if b.kind == _cm().BlockKind.EPHEMERAL]
 
         # Core mode: stable kernel + style examples + recent + rag only.
         if os.getenv("ANGELA_CORE_MODE", "0") == "1":
@@ -52,7 +47,7 @@ class ContextAssembleMixin:
             dynamic = [b for b in dynamic if b.tag in _dyn_ok]
             ephemeral = [b for b in ephemeral if b.tag in _dyn_ok]
 
-        # DYNAMIC + DELTA: priority-sorted, kept while we have budget.
+        # DYNAMIC + DELTA: sortable list is selected by priority below.
         #
         # ПОРЯДОК = стабильные раньше, изменчивые позже (volatility), и только
         # внутри одного уровня изменчивости — по приоритету. Так блок времени
@@ -62,10 +57,6 @@ class ContextAssembleMixin:
         # Приоритет по-прежнему определяет, ЧТО выбросить при нехватке бюджета.
         # Замер 2026-10-06: блок времени стоял четвёртым среди динамики, до
         # конца промпта оставалось ~2 000–4 000 токенов.
-        sortable = sorted(
-            dynamic + delta,
-            key=lambda b: (b.volatility, -b.priority, b.tag),
-        )
         # 🔴 ЧТО ВЫБРАСЫВАЕМ — РЕШАЕТ PRIORITY (21.11.2026). Раньше обрезка шла
         # в порядке volatility, то есть первыми вылетали время/сессия/«ждёт», а
         # не самый неважный блок. Теперь выбираем в порядке приоритета (высокий
@@ -75,7 +66,8 @@ class ContextAssembleMixin:
             key=lambda b: (-b.priority, b.volatility, b.tag),
         )
 
-        kept: List[ContextBlock] = []
+        kept = []
+        kept_dynamic = []
         used = 0
         # STATIC first, hard-required (we do NOT drop persona).
         for b in static:
@@ -89,19 +81,18 @@ class ContextAssembleMixin:
                 )
             kept.append(b)
 
-        kept_tags = {b.tag for b in kept}
         for b in selection:
             t = b.token_estimate
             if used + t > self.budget:
                 self._dropped.append((b.tag, t, "budget"))
                 continue
-            kept_tags.add(b.tag)
+            kept_dynamic.append(b)
             used += t
 
-        # Output order: stable first, volatile last (prefix cache), regardless of
-        # the order in which priority selected them.
-        kept = [b for b in kept if b.kind == BlockKind.STATIC]
-        kept += [b for b in sortable if b.tag in kept_tags and b.kind != BlockKind.STATIC]
+        # Output order: stable first, volatile last (prefix cache). Дубликаты
+        # тегов больше не проходят: в вывод идут объекты, реально отобранные.
+        kept = [b for b in kept if b.kind == _cm().BlockKind.STATIC]
+        kept += kept_dynamic
 
         # EPHEMERAL last (the FOCUS / UI hints). We also try to keep them
         # but warn if they push us over the input window (Ollama will
@@ -135,9 +126,9 @@ class ContextAssembleMixin:
                 # разговором, считала, что он был с ней в Fallout, «вспоминала»
                 # несуществующее. Правилами это лечилось плохо (промпт распухал).
                 # Теперь у каждой группы свой заголовок прямо в контексте.
-                _grp = _tag_group(b.tag)
+                _grp = _cm()._tag_group(b.tag)
                 if _grp and _grp != _prev_group and _grp not in _seen_groups:
-                    _hdr = _GROUP_HEADERS.get(_grp)
+                    _hdr = _cm()._GROUP_HEADERS.get(_grp)
                     if _hdr:
                         sys_buf.append(_hdr)
                         _seen_groups.add(_grp)

@@ -32,6 +32,7 @@
 | `modules/decision_engine` | ready | valence и выбор действия |
 | `modules/rate_limiter` | ready | окно и блокировка |
 | `modules/context_manager` | ready | слоистый контекст |
+| `modules/context_assemble` | ready | сборка/бюджет (часть context_manager) |
 | `modules/voice_hear` | ready | локальный ASR-адаптер |
 | `modules/memory_filters` | ready | гигиена памяти |
 | `modules/episodes` | ready | дневные эпизоды |
@@ -40,7 +41,7 @@
 | `telegram/mood_cube` | ready | математика куба |
 | `game/` | later | Fallout bridge, experimental |
 | `tools/status_server` | ready | read-only статус, без SSH-пуша |
-| `tests/` | later | регрессии на реальные сценарии |
+| `tests/` | ready | 49 публичных тестов |
 
 ## Как снимать заглушку
 

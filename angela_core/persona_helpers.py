@@ -17,7 +17,7 @@ from pathlib import Path
 try:
     from telegram.config import BASE_DIR
 except Exception:
-    BASE_DIR = Path(__file__).resolve().parents[2]
+    BASE_DIR = Path(__file__).resolve().parents[1]
 try:
     from telegram.utils import strip_env_details
 except Exception:
@@ -88,26 +88,27 @@ def get_time_context() -> dict:
 
 
 def load_system_prompt() -> str:
-    """Load the system prompt from file."""
-    from modules.russian_swears import get_swear_vocab_sample
-    from telegram.config import SYSTEM_PROMPT_PATH
+    """Load the public system prompt. Приватный промпт сюда не входит."""
     try:
+        from telegram.config import SYSTEM_PROMPT_PATH
+    except Exception:
+        SYSTEM_PROMPT_PATH = BASE_DIR / "system_prompt.txt"
+    try:
+        if not SYSTEM_PROMPT_PATH.exists():
+            return "You are Angela. Speak in her voice; this is the public skeleton."
         prompt = SYSTEM_PROMPT_PATH.read_text(encoding="utf-8")
-        # Strip environment_details blocks injected by Kilo system
         prompt = strip_env_details(prompt)
-        # Inject swear vocabulary into system prompt
-        swear_vocab = get_swear_vocab_sample()
+        try:
+            from modules.russian_swears import get_swear_vocab_sample
+            swear_vocab = get_swear_vocab_sample()
+        except Exception:
+            swear_vocab = ""
         if swear_vocab and "{SWEAR_VOCABULARY}" in prompt:
             prompt = prompt.replace("{SWEAR_VOCABULARY}", swear_vocab)
-        elif "{SWEAR_VOCABULARY}" in prompt:
-            prompt = prompt.replace("{SWEAR_VOCABULARY}", "хуй, пизда, бля, ебать, заебал, нахуй, пиздец, хуета, блядь")
         return prompt
     except Exception as e:
         log.error("Failed to load system prompt: %s", e)
-        return (
-            "You are Angela, a virtual companion and assistant. "
-            "You are intelligent, witty, and empathetic."
-        )
+        return "You are Angela. Speak in her voice; this is the public skeleton."
 
 
 FEW_SHOT_EXAMPLES_PATH = BASE_DIR / "few_shot_examples.txt"
@@ -158,16 +159,8 @@ MIN_EXPECTED_BLOCKS = 25
 
 
 def _palace_text(user_id) -> str:
-    """Дворец этого человека + её собственный — только для создателя.
-
-    `about_self` (SELF_ID=0) — её личная память о себе. Для остальных она
-    не должна попадать в промпт: иначе чужие закладки/мысли утекают в другой аккаунт.
-    """
-    from telegram.config import CREATOR_ID
-    from modules.memory_palace import context_for_prompt as _palace_ctx, SELF_ID
-    own = _palace_ctx(user_id)
-    about_self = _palace_ctx(SELF_ID) if user_id == CREATOR_ID else ""
-    return "\n\n".join(x for x in (own, about_self) if x)
+    """Дворец остаётся приватным; в публичной версии его нет."""
+    return ""
 
 
 def _is_state_question(text: str) -> bool:

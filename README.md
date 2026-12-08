@@ -8,14 +8,8 @@
 
 ## Что уже опубликовано
 
-```text
-modules/nickname_memory.py   прозвища в обе стороны + диапазоны настроения
-modules/sleep_state.py       сон, пробуждение, долг
-modules/not_knowing.py       право не знать вместо выдумки
-modules/activity_state.py    текущее занятие
-modules/address_terms.py     обращения и согласие
-tools/status_server.py       read-only статус
-```
+В репозитории 63 `.py`-файла: 20+ модулей, `telegram`-слой, `angela_core` и
+`tools/status_server`. Полный список — в [PUBLIC_MANIFEST.md](PUBLIC_MANIFEST.md).
 
 Остальное — заглушки в `stubs/`. Они заменяются по одной, когда модуль очищен.
 

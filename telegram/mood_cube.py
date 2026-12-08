@@ -12,7 +12,7 @@ MIN, MAX = -100, 100
 
 
 def clamp(value, lo=MIN, hi=MAX):
-    return max(lo, min(hi, int(round(float(value)))))
+    return max(lo, min(hi, float(value)))
 
 
 class MoodCube:

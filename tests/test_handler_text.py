@@ -7,6 +7,40 @@ import types
 import telegram.handler_text as ht
 
 
+class _Msg:
+    text = "привет"
+
+
+class _Client:
+    async def send_read_acknowledge(self, chat_id):
+        return None
+
+
+class _Event:
+    chat_id = 1
+    sender_id = 1
+    message = _Msg()
+    client = _Client()
+
+    def __init__(self):
+        self.sent = []
+
+    async def respond(self, text=None, **kwargs):
+        self.sent.append(text)
+
+
+def test_real_flow_without_fake_modules(monkeypatch):
+    import telegram.responses as resp
+
+    async def _gen(*a, **k):
+        return "ответ"
+
+    monkeypatch.setattr(resp, "generate_response", _gen, raising=False)
+    ev = _Event()
+    asyncio.run(ht.handle_text_message(ev))
+    assert ev.sent == ["ответ"]
+
+
 def test_flow_calls_generate_and_finish(monkeypatch):
     calls = []
     fake_pre = types.ModuleType("telegram.handler_pre")

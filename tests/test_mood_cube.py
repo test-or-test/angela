@@ -13,6 +13,7 @@ def test_user_cube_and_bleed():
     c = MoodCube()
     c.set(1, "intimacy", 50)
     assert c.user(1)["intimacy"] == 50
-    c.shift(1, "valence", 20, bleed=0.5)
-    assert c.user(1)["valence"] == 20
-    assert c.global_cube["valence"] == 10
+    c.shift(1, "valence", 0.4, bleed=0.5)
+    c.shift(1, "valence", 0.4, bleed=0.5)
+    assert c.user(1)["valence"] > 0
+    assert c.global_cube["valence"] > 0

@@ -16,6 +16,7 @@
 - `decision_engine` — valence и выбор действия;
 - `rate_limiter` — окно и блокировка;
 - `context_manager` — слоистый контекст;
+- `context_assemble` — отбор/бюджет блоков;
 - `voice_hear` — локальный ASR-адаптер;
 - `memory_filters` — гигиена памяти;
 - `episodes` — дневные эпизоды;

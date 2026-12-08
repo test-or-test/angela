@@ -10,4 +10,5 @@ def test_add_and_search(tmp_path):
     rows = store.search("кофе", "facts", limit=5)
     assert rows
     assert "кофе" in rows[0]["content"]
+    assert store.search('кофе " OR', "facts", limit=5) == []
     store.close()

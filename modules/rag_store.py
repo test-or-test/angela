@@ -54,10 +54,13 @@ class RAGStore:
     def search(self, query: str, collection: str | None = None, limit: int = 5) -> List[Dict[str, Any]]:
         if not query.strip():
             return []
+        # FTS5 MATCH не принимает произвольную строку: кавычка/OR/звёздочка
+        # роняют запрос. Оборачиваем весь запрос в кавычки и экранируем ".
+        safe = '"' + query.replace('"', '""') + '"'
         sql = ("SELECT d.id, d.collection, d.content, d.metadata "
                "FROM documents_fts f JOIN documents d ON d.id = f.rowid "
                "WHERE documents_fts MATCH ?")
-        args: list[Any] = [query]
+        args: list[Any] = [safe]
         if collection:
             sql += " AND d.collection = ?"
             args.append(collection)

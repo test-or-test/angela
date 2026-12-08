@@ -150,7 +150,6 @@ class RateLimiter:
         """Get current rate limit status for a user."""
         bucket = self._get_bucket(bucket_type, user_id)
         limit = self._get_limit(bucket_type, user_id)
-        now = time.time()
         
         self._clean_window(bucket, limit.window_seconds)
         current = len(bucket.requests)

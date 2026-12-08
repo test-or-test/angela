@@ -32,6 +32,22 @@ def is_service_reply(text: str) -> bool:
     return False
 
 
+async def _resolve_word_request(user_id, name, text, response):
+    return response
+
+
+def trace(*args, **kwargs):
+    return None
+
+
+def select_burn(profile):
+    return ""
+
+
+def strip_env_details(text: str) -> str:
+    return text
+
+
 async def handle_text_message(event, text_override=None, record_user_message=True):
     """Приём → гейты → команды → генерация → финал.
 
