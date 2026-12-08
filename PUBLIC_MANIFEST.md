@@ -19,6 +19,8 @@
 | `modules/address_terms` | ready | обращения и согласие |
 | `modules/activity_menu` | ready | меню занятий |
 | `modules/intent_gate` | ready | давление vs приписанное |
+| `modules/activity_log` | ready | лента событий |
+| `modules/novelty` | ready | семантические дубли |
 | `game/` | later | Fallout bridge, experimental |
 | `tools/status_server` | ready | read-only статус, без SSH-пуша |
 | `tests/` | later | регрессии на реальные сценарии |
