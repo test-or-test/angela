@@ -23,6 +23,7 @@
 | `modules/novelty` | ready | семантические дубли |
 | `modules/history_clean` | ready | фильтр self-priming |
 | `modules/state_layer` | ready | единый снимок состояния |
+| `modules/decision_engine` | ready | valence и выбор действия |
 | `game/` | later | Fallout bridge, experimental |
 | `tools/status_server` | ready | read-only статус, без SSH-пуша |
 | `tests/` | later | регрессии на реальные сценарии |
