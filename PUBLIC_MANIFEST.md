@@ -9,7 +9,7 @@
 | Модуль | Статус | Что показывает |
 |---|---|---|
 | `telegram/` | stub | транспорт, роутер, ответы |
-| `angela_core/` | stub | сборка личности и контекста |
+| `angela_core/persona_helpers` | ready | время, surface-кэш, память |
 | `modules/memory` | stub | RAG, эпизоды, дневник |
 | `modules/mood` | stub | настроение и отношения |
 | `modules/sleep_state` | ready | сон, пробуждение, долг |
