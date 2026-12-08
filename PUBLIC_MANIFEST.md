@@ -17,6 +17,8 @@
 | `modules/not_knowing` | ready | право не знать |
 | `modules/activity_state` | ready | текущее занятие |
 | `modules/address_terms` | ready | обращения и согласие |
+| `modules/activity_menu` | ready | меню занятий |
+| `modules/intent_gate` | ready | давление vs приписанное |
 | `game/` | later | Fallout bridge, experimental |
 | `tools/status_server` | ready | read-only статус, без SSH-пуша |
 | `tests/` | later | регрессии на реальные сценарии |
