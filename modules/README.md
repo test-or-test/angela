@@ -14,6 +14,7 @@
 - `history_clean` — фильтр self-priming;
 - `state_layer` — единый снимок состояния;
 - `decision_engine` — valence и выбор действия;
-- `rate_limiter` — окно и блокировка.
+- `rate_limiter` — окно и блокировка;
+- `context_manager` — слоистый контекст.
 
 Зависимости подключаются из полного проекта; личные данные сюда не входят.

@@ -25,6 +25,7 @@
 | `modules/state_layer` | ready | единый снимок состояния |
 | `modules/decision_engine` | ready | valence и выбор действия |
 | `modules/rate_limiter` | ready | окно и блокировка |
+| `modules/context_manager` | ready | слоистый контекст |
 | `game/` | later | Fallout bridge, experimental |
 | `tools/status_server` | ready | read-only статус, без SSH-пуша |
 | `tests/` | later | регрессии на реальные сценарии |
