@@ -1,0 +1,22 @@
+# Runtime data and secrets — never publish
+.env
+.env.*
+!.env.example
+*.db
+*.db-shm
+*.db-wal
+*.session
+*.log
+*.jsonl
+profiles/
+memory/
+logs/
+creative/
+interest_space/
+models/
+venv/
+venv_qwen/
+venv_laya/
+__pycache__/
+.pytest_cache/
+*.pyc

@@ -1,0 +1,29 @@
+# Public manifest
+
+Статусы:
+
+- `stub` — заглушка, кода нет;
+- `ready` — модуль очищен и его можно показывать;
+- `later` — после стабилизации.
+
+| Модуль | Статус | Что показывает |
+|---|---|---|
+| `telegram/` | stub | транспорт, роутер, ответы |
+| `angela_core/` | stub | сборка личности и контекста |
+| `modules/memory` | stub | RAG, эпизоды, дневник |
+| `modules/mood` | stub | настроение и отношения |
+| `modules/sleep_state` | ready | сон, пробуждение, долг |
+| `modules/nickname_memory` | ready | прозвища по настроению |
+| `modules/not_knowing` | ready | право не знать |
+| `modules/activity_state` | ready | текущее занятие |
+| `modules/address_terms` | ready | обращения и согласие |
+| `game/` | later | Fallout bridge, experimental |
+| `tools/status_server` | ready | read-only статус, без SSH-пуша |
+| `tests/` | later | регрессии на реальные сценарии |
+
+## Как снимать заглушку
+
+1. Модуль очищен от личных данных.
+2. Есть README и тест.
+3. Заменить `stubs/<module>.md` на реальный код.
+4. Обновить статус в этой таблице.
