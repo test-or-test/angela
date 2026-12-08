@@ -9,6 +9,7 @@
 | Модуль | Статус | Что показывает |
 |---|---|---|
 | `telegram/` | stub | транспорт, роутер, ответы |
+| `telegram/handler_gate` | ready | пауза и приватность |
 | `angela_core/persona_helpers` | ready | время, surface-кэш, память |
 | `modules/memory` | stub | RAG, эпизоды, дневник |
 | `modules/mood` | stub | настроение и отношения |
