@@ -33,6 +33,7 @@
 | `modules/rate_limiter` | ready | окно и блокировка |
 | `modules/context_manager` | ready | слоистый контекст |
 | `modules/voice_hear` | ready | локальный ASR-адаптер |
+| `modules/memory_filters` | ready | гигиена памяти |
 | `game/` | later | Fallout bridge, experimental |
 | `tools/status_server` | ready | read-only статус, без SSH-пуша |
 | `tests/` | later | регрессии на реальные сценарии |
