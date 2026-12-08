@@ -64,13 +64,7 @@ def episode_for_day(user_id: int, day: date) -> dict | None:
     messages = _load_daily(user_id, day)
     if not messages:
         return None
-    episode = build_episode(messages, day)
-    try:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(episode, ensure_ascii=False, indent=1), encoding="utf-8")
-    except Exception:
-        pass
-    return episode
+    return build_episode(messages, day)
 
 
 def episode_block(user_id: int, days: int = 3, today: date | None = None) -> str:

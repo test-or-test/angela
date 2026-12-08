@@ -227,7 +227,7 @@ def rate_limited(bucket_type: str):
                     break
             
             if user_id is not None:
-                allowed, info = await check_command_rate_limit(user_id)
+                allowed, info = await get_rate_limiter().check_rate_limit(bucket_type, user_id)
                 if not allowed:
                     # Rate limited - send error message
                     return {"rate_limited": True, "info": info}

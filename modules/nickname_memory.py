@@ -143,6 +143,10 @@ def prompt_block(user_id: int, mood: dict | None = None, limit: int = 5) -> str:
     ):
         terms = [str(x) for x in (profile.get(key) or []) if str(x).strip()]
         items = data.get(direction, {}) if isinstance(data, dict) else {}
+        # Если профиля нет — берём устойчивые термины из своего хранилища.
+        if not terms:
+            terms = [t for t, it in items.items()
+                     if int(it.get("count") or 0) >= THRESHOLD]
         scored = []
         for term in terms:
             item = items.get(term.lower()) or {}
