@@ -35,6 +35,7 @@
 | `modules/voice_hear` | ready | локальный ASR-адаптер |
 | `modules/memory_filters` | ready | гигиена памяти |
 | `modules/episodes` | ready | дневные эпизоды |
+| `modules/memory_query` | ready | запросы и RAG-интерфейс |
 | `telegram/mood_cube` | ready | математика куба |
 | `game/` | later | Fallout bridge, experimental |
 | `tools/status_server` | ready | read-only статус, без SSH-пуша |
