@@ -11,6 +11,7 @@ from .facts import block as facts_block, extract as extract_facts
 from .mood import Mood
 from .persona import list_personas, persona_dir, system_with_examples
 from .provider import ProviderError, chat, stream_chat
+from .rag import RagStore
 from .store import SqliteMemory
 
 
@@ -39,10 +40,11 @@ def _parser() -> argparse.ArgumentParser:
 def run_chat(cfg: Config, stream: bool = False) -> int:
     memory = SqliteMemory(cfg.data_dir, limit=cfg.max_history)
     mood = Mood.load(memory)
+    rag = RagStore(cfg.data_dir)
     base_system = system_with_examples(cfg.persona)
     print(f"persona={cfg.persona} model={cfg.model} url={cfg.base_url}"
           + (" mock" if cfg.mock else ""))
-    print("команды: /exit, /reset\n")
+    print("команды: /exit, /reset, /remember <текст>, /search <запрос>\n")
     while True:
         try:
             text = input("ты: ").strip()
@@ -57,6 +59,15 @@ def run_chat(cfg: Config, stream: bool = False) -> int:
             memory.clear()
             print("память очищена\n")
             continue
+        if text.startswith("/remember "):
+            rag.add(text[len("/remember "):], source="note")
+            print("запомнила\n")
+            continue
+        if text.startswith("/search "):
+            rows = rag.search(text[len("/search "):])
+            print("\n".join(f"— {r['content'][:200]}" for r in rows) or "пусто")
+            print()
+            continue
         for key, value in extract_facts(text).items():
             memory.set_fact(key, value, source="user")
         mood.observe(text)
@@ -64,6 +75,9 @@ def run_chat(cfg: Config, stream: bool = False) -> int:
         fb = facts_block(memory.facts)
         if fb:
             system += "\n\n" + fb
+        rb = rag.block(text)
+        if rb:
+            system += "\n\n" + rb
         system += "\n\n" + mood.block()
         messages = [{"role": "system", "content": system}, *memory.messages,
                     {"role": "user", "content": text}]

@@ -5,7 +5,7 @@
 ## Обычный запуск
 
 ```text
-data/angela.db      SQLite: история, факты, mood
+data/angela.db      SQLite: история, факты, mood, RAG-заметки
 ```
 
 Появляется после первого `angela chat` / `angela serve`.

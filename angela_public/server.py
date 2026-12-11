@@ -10,6 +10,7 @@ from .facts import block as facts_block, extract as extract_facts
 from .mood import Mood
 from .persona import system_with_examples
 from .provider import ProviderError, chat, stream_chat
+from .rag import RagStore
 from .store import SqliteMemory
 
 
@@ -18,6 +19,7 @@ class ChatApp:
         self.cfg = cfg
         self.memory = SqliteMemory(cfg.data_dir, limit=cfg.max_history)
         self.mood = Mood.load(self.memory)
+        self.rag = RagStore(cfg.data_dir)
         self.base_system = system_with_examples(cfg.persona)
 
     def _messages(self, text: str) -> list[dict]:
@@ -28,6 +30,9 @@ class ChatApp:
         fb = facts_block(self.memory.facts)
         if fb:
             system += "\n\n" + fb
+        rb = self.rag.block(text)
+        if rb:
+            system += "\n\n" + rb
         system += "\n\n" + self.mood.block()
         return [{"role": "system", "content": system}, *self.memory.messages,
                 {"role": "user", "content": text}]
@@ -82,6 +87,19 @@ def make_handler(app: ChatApp):
                 self._json(404, {"error": "not found"})
 
         def do_POST(self):
+            if self.path == "/remember":
+                try:
+                    length = int(self.headers.get("Content-Length", "0"))
+                    data = json.loads(self.rfile.read(length) or b"{}")
+                    text = str(data.get("text") or "").strip()
+                    if not text:
+                        self._json(400, {"error": "text required"})
+                        return
+                    app.rag.add(text, source="note")
+                    self._json(200, {"ok": True})
+                except Exception as e:
+                    self._json(500, {"error": str(e)})
+                return
             if self.path != "/chat":
                 self._json(404, {"error": "not found"})
                 return

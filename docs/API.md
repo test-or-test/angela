@@ -26,6 +26,20 @@ curl -X POST http://127.0.0.1:8090/chat \
 {"answer":"..."}
 ```
 
+## POST /remember
+
+Сохранить заметку в RAG.
+
+```bash
+curl -X POST http://127.0.0.1:8090/remember \
+  -H "Content-Type: application/json" \
+  -d '{"text":"Люблю ночной город и гитары"}'
+```
+
+```json
+{"ok": true}
+```
+
 ## POST /chat (stream)
 
 ```bash
@@ -60,6 +74,6 @@ data: {"error": "provider unavailable: ..."}
 ## Границы
 
 - один процесс, без очередей;
-- память — SQLite-история и простые факты;
+- память — SQLite-история, факты и FTS5-заметки;
 - стриминг зависит от провайдера: он должен поддерживать OpenAI SSE;
 - `mock: true` не вызывает модель и не требует сети.
