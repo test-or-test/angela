@@ -66,6 +66,12 @@ angela init --base-url http://127.0.0.1:8080/v1 --model local --persona default
 angela chat
 ```
 
+Зависимостей рантайма нет — только Python 3.11+. Для тестов:
+
+```bash
+pip install -r requirements-dev.txt
+```
+
 `angela init` создаёт `angela.toml`:
 
 ```toml

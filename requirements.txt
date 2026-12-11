@@ -1,3 +1,2 @@
-# Публичные модули используют только стандартную библиотеку.
-# Для тестов:
-pytest>=8
+# Runtime uses only the Python standard library.
+# For tests/development: pip install -r requirements-dev.txt

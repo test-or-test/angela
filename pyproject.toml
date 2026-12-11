@@ -13,4 +13,7 @@ dependencies = []
 angela = "angela_public.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["angela_public*"]
+include = ["angela_public*", "personas*"]
+
+[tool.setuptools.package-data]
+personas = ["*/*.json", "*/*.txt", "*/*.jsonl"]
