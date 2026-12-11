@@ -33,6 +33,19 @@ angela chat
 
 Команды в чате: `/exit`, `/reset`.
 
+HTTP:
+
+```bash
+angela serve --port 8090
+```
+
+```bash
+curl http://127.0.0.1:8090/health
+curl -X POST http://127.0.0.1:8090/chat \
+  -H "Content-Type: application/json" \
+  -d '{"message":"привет"}'
+```
+
 Данные пишутся в `data/` (в git не попадают). Персона — в
 `personas/<name>/system_prompt.txt`.
 

@@ -41,8 +41,8 @@
 | `telegram/mood_cube` | ready | математика куба |
 | `game/` | later | Fallout bridge, experimental |
 | `tools/status_server` | ready | read-only статус, без SSH-пуша |
-| `angela_public/` | ready | запускаемое CLI v0.1: провайдер, персона, память |
-| `tests/` | ready | 52 публичных теста |
+| `angela_public/` | ready | запускаемое CLI v0.1: провайдер, персона, память, HTTP |
+| `tests/` | ready | 53 публичных теста |
 
 ## Как снимать заглушку
 

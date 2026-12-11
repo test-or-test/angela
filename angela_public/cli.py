@@ -16,6 +16,9 @@ def _parser() -> argparse.ArgumentParser:
     sub = p.add_subparsers(dest="cmd")
     sub.add_parser("init", help="создать папку данных и показать конфиг")
     sub.add_parser("chat", help="диалог в терминале")
+    p_serve = sub.add_parser("serve", help="HTTP API")
+    p_serve.add_argument("--host", default="127.0.0.1")
+    p_serve.add_argument("--port", type=int, default=8090)
     return p
 
 
@@ -62,6 +65,10 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.cmd == "chat":
         return run_chat(cfg)
+    if args.cmd == "serve":
+        from .server import serve
+        serve(cfg, host=args.host, port=args.port)
+        return 0
     _parser().print_help()
     return 2
 
