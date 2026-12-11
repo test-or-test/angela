@@ -12,6 +12,7 @@ from .persona import system_with_examples
 from .provider import ProviderError, chat, stream_chat
 from .rag import RagStore
 from .store import SqliteMemory
+from .tools import ToolBox, take_tool_call
 
 
 class ChatApp:
@@ -20,6 +21,7 @@ class ChatApp:
         self.memory = SqliteMemory(cfg.data_dir, limit=cfg.max_history)
         self.mood = Mood.load(self.memory)
         self.rag = RagStore(cfg.data_dir)
+        self.tools = ToolBox(self.rag)
         self.base_system = system_with_examples(cfg.persona)
 
     def _messages(self, text: str) -> list[dict]:
@@ -34,12 +36,25 @@ class ChatApp:
         if rb:
             system += "\n\n" + rb
         system += "\n\n" + self.mood.block()
+        system += "\n\n" + self.tools.prompt_block()
         return [{"role": "system", "content": system}, *self.memory.messages,
                 {"role": "user", "content": text}]
 
     def answer(self, text: str) -> str:
         messages = self._messages(text)
         reply = chat(self.cfg.base_url, self.cfg.model, messages, mock=self.cfg.mock)
+        for _ in range(2):
+            clean, name, arg = take_tool_call(reply)
+            if not name:
+                break
+            result = self.tools.run(name, arg)
+            messages += [
+                {"role": "assistant", "content": reply},
+                {"role": "system", "content": f"РЕЗУЛЬТАТ ИНСТРУМЕНТА {name}:\n{result}"},
+            ]
+            reply = chat(self.cfg.base_url, self.cfg.model, messages, mock=self.cfg.mock)
+            if not reply:
+                reply = result
         self._remember(text, reply)
         return reply
 
@@ -87,6 +102,16 @@ def make_handler(app: ChatApp):
                 self._json(404, {"error": "not found"})
 
         def do_POST(self):
+            if self.path == "/tool":
+                try:
+                    length = int(self.headers.get("Content-Length", "0"))
+                    data = json.loads(self.rfile.read(length) or b"{}")
+                    name = str(data.get("name") or "")
+                    arg = str(data.get("arg") or "")
+                    self._json(200, {"result": app.tools.run(name, arg)})
+                except Exception as e:
+                    self._json(500, {"error": str(e)})
+                return
             if self.path == "/remember":
                 try:
                     length = int(self.headers.get("Content-Length", "0"))

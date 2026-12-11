@@ -40,6 +40,20 @@ curl -X POST http://127.0.0.1:8090/remember \
 {"ok": true}
 ```
 
+## POST /tool
+
+```bash
+curl -X POST http://127.0.0.1:8090/tool \
+  -H "Content-Type: application/json" \
+  -d '{"name":"time"}'
+```
+
+```json
+{"result":"2026-12-11 21:20"}
+```
+
+Инструменты: `time`, `remember`, `search`.
+
 ## POST /chat (stream)
 
 ```bash

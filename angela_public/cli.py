@@ -14,6 +14,7 @@ from .persona import list_personas, persona_dir, system_with_examples
 from .provider import ProviderError, chat, stream_chat
 from .rag import RagStore
 from .store import SqliteMemory
+from .tools import ToolBox
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -45,6 +46,7 @@ def run_chat(cfg: Config, stream: bool = False) -> int:
     memory = SqliteMemory(cfg.data_dir, limit=cfg.max_history)
     mood = Mood.load(memory)
     rag = RagStore(cfg.data_dir)
+    tools = ToolBox(rag)
     base_system = system_with_examples(cfg.persona)
     print(f"persona={cfg.persona} model={cfg.model} url={cfg.base_url}"
           + (" mock" if cfg.mock else ""))
@@ -72,6 +74,12 @@ def run_chat(cfg: Config, stream: bool = False) -> int:
             print("\n".join(f"— {r['content'][:200]}" for r in rows) or "пусто")
             print()
             continue
+        if text.startswith("/tool "):
+            parts = text[len("/tool "):].split(maxsplit=1)
+            name = parts[0]
+            arg = parts[1] if len(parts) > 1 else ""
+            print(tools.run(name, arg) + "\n")
+            continue
         for key, value in extract_facts(text).items():
             memory.set_fact(key, value, source="user")
         mood.observe(text)
@@ -83,6 +91,7 @@ def run_chat(cfg: Config, stream: bool = False) -> int:
         if rb:
             system += "\n\n" + rb
         system += "\n\n" + mood.block()
+        system += "\n\n" + tools.prompt_block()
         messages = [{"role": "system", "content": system}, *memory.messages,
                     {"role": "user", "content": text}]
         try:
