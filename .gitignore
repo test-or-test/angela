@@ -21,3 +21,4 @@ venv_laya/
 __pycache__/
 .pytest_cache/
 *.pyc
+!personas/**/examples.jsonl
