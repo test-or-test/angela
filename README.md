@@ -19,10 +19,16 @@
 
 ```bash
 pip install -e .
-angela init
+angela init --base-url http://127.0.0.1:8080/v1 --model local --persona default
 ```
 
-Настрой провайдера (любой OpenAI-совместимый сервер):
+Появится `angela.toml` (в git не попадает). Дальше:
+
+```bash
+angela chat
+```
+
+Или через переменные окружения — они главнее файла:
 
 ```bash
 export ANGELA_BASE_URL=http://127.0.0.1:8080/v1

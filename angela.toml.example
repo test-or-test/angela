@@ -1,0 +1,6 @@
+# Скопируй в angela.toml и поменяй под себя.
+base_url = "http://127.0.0.1:8080/v1"
+model = "local"
+persona = "default"
+data_dir = "data"
+max_history = 40
