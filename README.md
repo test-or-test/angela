@@ -1,4 +1,4 @@
-﻿# Angela — persona runtime
+# Angela — persona runtime
 
 [![tests](https://github.com/test-or-test/angela/actions/workflows/tests.yml/badge.svg)](https://github.com/test-or-test/angela/actions/workflows/tests.yml)
 
@@ -44,11 +44,10 @@
 
 ### Extensions — архитектурно поддержаны, но не в публичном релизе
 
-- RAG-память и эпизоды;
+- семантический RAG и эпизоды (сейчас только FTS5-заметки);
 - TTS/STT и голосовой контур;
-- Telegram-транспорт;
-- настроение, состояние и отношения;
-- инструменты (игра, музыка, умный дом).
+- полное состояние, отношения и обида;
+- инструменты вроде игры, музыки и умного дома.
 
 Архитектура проекта поддерживает их добавление, и в авторской сборке они
 протестированы. Но в публичный релиз они **пока не включены**: здесь нет
@@ -293,11 +292,13 @@ python -m pytest tests -q
 ## Что уже работает
 
 - CLI-диалог;
-- HTTP `/health` и `/chat`;
-- стриминг CLI + SSE;
+- HTTP `/health`, `/chat`, `/chat` SSE;
 - Docker / compose;
 - SQLite-память + миграция старого JSON;
-- факты о человеке;
+- факты о человеке и куб настроения;
+- RAG-заметки на FTS5;
+- Telegram-адаптер;
+- инструменты `time`, `remember`, `search`;
 - mock-режим;
 - конфиг `angela.toml` + env;
 - persona pack с примерами;
