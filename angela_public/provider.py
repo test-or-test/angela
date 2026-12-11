@@ -11,7 +11,23 @@ class ProviderError(RuntimeError):
     pass
 
 
-def chat(base_url: str, model: str, messages: list[dict], timeout: int = 180) -> str:
+def mock_chat(messages: list[dict]) -> str:
+    last = ""
+    for m in reversed(messages):
+        if m.get("role") == "user":
+            last = str(m.get("content") or "")
+            break
+    return (
+        "Это mock-режим: модель не вызывается. "
+        f"Я слышу: «{last[:200]}». "
+        "Проверь память, факты и сборку промпта."
+    )
+
+
+def chat(base_url: str, model: str, messages: list[dict], timeout: int = 180,
+         mock: bool = False) -> str:
+    if mock:
+        return mock_chat(messages)
     body = json.dumps({
         "model": model,
         "messages": messages,

@@ -4,3 +4,4 @@ model = "local"
 persona = "default"
 data_dir = "data"
 max_history = 40
+mock = false

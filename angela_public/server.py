@@ -6,6 +6,7 @@ import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from .config import Config
+from .facts import block as facts_block, extract as extract_facts
 from .persona import system_with_examples
 from .provider import ProviderError, chat
 from .store import SqliteMemory
@@ -15,12 +16,18 @@ class ChatApp:
     def __init__(self, cfg: Config):
         self.cfg = cfg
         self.memory = SqliteMemory(cfg.data_dir, limit=cfg.max_history)
-        self.system = system_with_examples(cfg.persona)
+        self.base_system = system_with_examples(cfg.persona)
 
     def answer(self, text: str) -> str:
-        messages = [{"role": "system", "content": self.system}, *self.memory.messages,
+        for key, value in extract_facts(text).items():
+            self.memory.set_fact(key, value, source="user")
+        system = self.base_system
+        fb = facts_block(self.memory.facts)
+        if fb:
+            system += "\n\n" + fb
+        messages = [{"role": "system", "content": system}, *self.memory.messages,
                     {"role": "user", "content": text}]
-        reply = chat(self.cfg.base_url, self.cfg.model, messages)
+        reply = chat(self.cfg.base_url, self.cfg.model, messages, mock=self.cfg.mock)
         self.memory.add("user", text)
         self.memory.add("assistant", reply)
         return reply
@@ -42,7 +49,7 @@ def make_handler(app: ChatApp):
         def do_GET(self):
             if self.path == "/health":
                 self._json(200, {"ok": True, "persona": app.cfg.persona,
-                                 "model": app.cfg.model})
+                                 "model": app.cfg.model, "mock": app.cfg.mock})
             else:
                 self._json(404, {"error": "not found"})
 

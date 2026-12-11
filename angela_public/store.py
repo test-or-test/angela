@@ -23,6 +23,15 @@ class SqliteMemory:
             "created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"
         )
         self._db.commit()
+        self._db.execute(
+            "CREATE TABLE IF NOT EXISTS facts ("
+            "key TEXT PRIMARY KEY,"
+            "value TEXT NOT NULL,"
+            "confidence REAL NOT NULL DEFAULT 0.6,"
+            "source TEXT NOT NULL DEFAULT 'user',"
+            "updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"
+        )
+        self._db.commit()
         self._migrate_json(data_dir)
 
     def _migrate_json(self, data_dir: Path) -> None:
@@ -55,6 +64,32 @@ class SqliteMemory:
             )
             rows = cur.fetchall()
         return [{"role": r, "content": c} for r, c in reversed(rows)]
+
+    @property
+    def facts(self) -> list[dict]:
+        with self._lock:
+            rows = self._db.execute(
+                "SELECT key, value, confidence, source, updated_at "
+                "FROM facts ORDER BY updated_at DESC LIMIT 20"
+            ).fetchall()
+        return [
+            {"key": k, "value": v, "confidence": c,
+             "source": s, "updated_at": t}
+            for k, v, c, s, t in rows
+        ]
+
+    def set_fact(self, key: str, value: str, confidence: float = 0.6,
+                 source: str = "user") -> None:
+        with self._lock:
+            self._db.execute(
+                "INSERT INTO facts(key, value, confidence, source, updated_at) "
+                "VALUES(?, ?, ?, ?, CURRENT_TIMESTAMP) "
+                "ON CONFLICT(key) DO UPDATE SET "
+                "value=excluded.value, confidence=excluded.confidence, "
+                "source=excluded.source, updated_at=CURRENT_TIMESTAMP",
+                (key, value, confidence, source),
+            )
+            self._db.commit()
 
     def add(self, role: str, content: str) -> None:
         with self._lock:

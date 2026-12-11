@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 from .config import Config, write_config
+from .facts import block as facts_block, extract as extract_facts
 from .persona import list_personas, persona_dir, system_with_examples
 from .provider import ProviderError, chat
 from .store import SqliteMemory
@@ -15,12 +16,14 @@ from .store import SqliteMemory
 def _parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="angela", description="Persona agent CLI")
     p.add_argument("--config", default="angela.toml")
+    p.add_argument("--mock", action="store_true", help="не вызывать модель")
     sub = p.add_subparsers(dest="cmd")
     p_init = sub.add_parser("init", help="создать конфиг и папку данных")
     p_init.add_argument("--base-url")
     p_init.add_argument("--model")
     p_init.add_argument("--persona")
     p_init.add_argument("--data-dir")
+    p_init.add_argument("--mock", action="store_true")
     p_init.add_argument("--force", action="store_true")
     sub.add_parser("chat", help="диалог в терминале")
     sub.add_parser("personas", help="список персон")
@@ -32,8 +35,9 @@ def _parser() -> argparse.ArgumentParser:
 
 def run_chat(cfg: Config) -> int:
     memory = SqliteMemory(cfg.data_dir, limit=cfg.max_history)
-    system = system_with_examples(cfg.persona)
-    print(f"persona={cfg.persona} model={cfg.model} url={cfg.base_url}")
+    base_system = system_with_examples(cfg.persona)
+    print(f"persona={cfg.persona} model={cfg.model} url={cfg.base_url}"
+          + (" mock" if cfg.mock else ""))
     print("команды: /exit, /reset\n")
     while True:
         try:
@@ -49,10 +53,13 @@ def run_chat(cfg: Config) -> int:
             memory.clear()
             print("память очищена\n")
             continue
+        for key, value in extract_facts(text).items():
+            memory.set_fact(key, value, source="user")
+        system = base_system + ("\n\n" + facts_block(memory.facts) if memory.facts else "")
         messages = [{"role": "system", "content": system}, *memory.messages,
                     {"role": "user", "content": text}]
         try:
-            answer = chat(cfg.base_url, cfg.model, messages)
+            answer = chat(cfg.base_url, cfg.model, messages, mock=cfg.mock)
         except ProviderError as e:
             print(f"ошибка: {e}\n")
             continue
@@ -64,6 +71,9 @@ def run_chat(cfg: Config) -> int:
 def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     cfg = Config.from_env(args.config)
+    if args.mock and not cfg.mock:
+        cfg = Config(cfg.base_url, cfg.model, cfg.persona, cfg.data_dir,
+                     cfg.max_history, True)
     if args.cmd == "init":
         cfg = Config(
             base_url=(args.base_url or cfg.base_url).rstrip("/"),
@@ -71,6 +81,7 @@ def main(argv: list[str] | None = None) -> int:
             persona=args.persona or cfg.persona,
             data_dir=Path(args.data_dir) if args.data_dir else cfg.data_dir,
             max_history=cfg.max_history,
+            mock=bool(args.mock or cfg.mock),
         )
         path = Path(args.config)
         if path.exists() and not args.force:

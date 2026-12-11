@@ -15,6 +15,7 @@ class Config:
     persona: str
     data_dir: Path
     max_history: int = 40
+    mock: bool = False
 
     @classmethod
     def from_env(cls, path: str | Path | None = None) -> "Config":
@@ -36,6 +37,8 @@ class Config:
                 "ANGELA_DATA_DIR", str(file_cfg.get("data_dir", "data")))),
             max_history=int(os.getenv(
                 "ANGELA_MAX_HISTORY", str(file_cfg.get("max_history", 40)))),
+            mock=str(os.getenv("ANGELA_MOCK", file_cfg.get("mock", False))).lower()
+            in ("1", "true", "yes", "on"),
         )
 
 
@@ -47,6 +50,7 @@ def write_config(path: Path, cfg: Config) -> None:
             f'persona = "{cfg.persona}"',
             f'data_dir = "{cfg.data_dir}"',
             f"max_history = {cfg.max_history}",
+            f"mock = {'true' if cfg.mock else 'false'}",
             "",
         ]),
         encoding="utf-8",
