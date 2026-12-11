@@ -8,7 +8,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from .config import Config
 from .facts import block as facts_block, extract as extract_facts
 from .persona import system_with_examples
-from .provider import ProviderError, chat
+from .provider import ProviderError, chat, stream_chat
 from .store import SqliteMemory
 
 
@@ -18,23 +18,41 @@ class ChatApp:
         self.memory = SqliteMemory(cfg.data_dir, limit=cfg.max_history)
         self.base_system = system_with_examples(cfg.persona)
 
-    def answer(self, text: str) -> str:
+    def _messages(self, text: str) -> list[dict]:
         for key, value in extract_facts(text).items():
             self.memory.set_fact(key, value, source="user")
         system = self.base_system
         fb = facts_block(self.memory.facts)
         if fb:
             system += "\n\n" + fb
-        messages = [{"role": "system", "content": system}, *self.memory.messages,
-                    {"role": "user", "content": text}]
+        return [{"role": "system", "content": system}, *self.memory.messages,
+                {"role": "user", "content": text}]
+
+    def answer(self, text: str) -> str:
+        messages = self._messages(text)
         reply = chat(self.cfg.base_url, self.cfg.model, messages, mock=self.cfg.mock)
+        self._remember(text, reply)
+        return reply
+
+    def stream(self, text: str):
+        messages = self._messages(text)
+        parts = []
+        for piece in stream_chat(self.cfg.base_url, self.cfg.model, messages,
+                                 mock=self.cfg.mock):
+            parts.append(piece)
+            yield piece
+        self._remember(text, "".join(parts).strip())
+
+    def _remember(self, text: str, reply: str) -> None:
         self.memory.add("user", text)
         self.memory.add("assistant", reply)
-        return reply
+
 
 
 def make_handler(app: ChatApp):
     class Handler(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
         def log_message(self, fmt, *args):
             return
 
@@ -45,6 +63,11 @@ def make_handler(app: ChatApp):
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
+
+        def _sse(self, event: dict):
+            data = "data: " + json.dumps(event, ensure_ascii=False) + "\n\n"
+            self.wfile.write(data.encode("utf-8"))
+            self.wfile.flush()
 
         def do_GET(self):
             if self.path == "/health":
@@ -63,6 +86,19 @@ def make_handler(app: ChatApp):
                 text = str(data.get("message") or "").strip()
                 if not text:
                     self._json(400, {"error": "message required"})
+                    return
+                if data.get("stream"):
+                    self.send_response(200)
+                    self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+                    self.send_header("Cache-Control", "no-cache")
+                    self.send_header("Connection", "close")
+                    self.end_headers()
+                    try:
+                        for piece in app.stream(text):
+                            self._sse({"delta": piece})
+                        self._sse({"done": True})
+                    except ProviderError as e:
+                        self._sse({"error": str(e)})
                     return
                 self._json(200, {"answer": app.answer(text)})
             except ProviderError as e:

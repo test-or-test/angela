@@ -9,7 +9,7 @@ from pathlib import Path
 from .config import Config, write_config
 from .facts import block as facts_block, extract as extract_facts
 from .persona import list_personas, persona_dir, system_with_examples
-from .provider import ProviderError, chat
+from .provider import ProviderError, chat, stream_chat
 from .store import SqliteMemory
 
 
@@ -25,7 +25,8 @@ def _parser() -> argparse.ArgumentParser:
     p_init.add_argument("--data-dir")
     p_init.add_argument("--mock", action="store_true")
     p_init.add_argument("--force", action="store_true")
-    sub.add_parser("chat", help="диалог в терминале")
+    sub.add_parser("chat", help="диалог в терминале").add_argument(
+        "--stream", action="store_true", help="печатать ответ по токенам")
     sub.add_parser("personas", help="список персон")
     p_serve = sub.add_parser("serve", help="HTTP API")
     p_serve.add_argument("--host", default="127.0.0.1")
@@ -33,7 +34,7 @@ def _parser() -> argparse.ArgumentParser:
     return p
 
 
-def run_chat(cfg: Config) -> int:
+def run_chat(cfg: Config, stream: bool = False) -> int:
     memory = SqliteMemory(cfg.data_dir, limit=cfg.max_history)
     base_system = system_with_examples(cfg.persona)
     print(f"persona={cfg.persona} model={cfg.model} url={cfg.base_url}"
@@ -59,11 +60,20 @@ def run_chat(cfg: Config) -> int:
         messages = [{"role": "system", "content": system}, *memory.messages,
                     {"role": "user", "content": text}]
         try:
-            answer = chat(cfg.base_url, cfg.model, messages, mock=cfg.mock)
+            if stream:
+                print("она: ", end="", flush=True)
+                parts = []
+                for piece in stream_chat(cfg.base_url, cfg.model, messages, mock=cfg.mock):
+                    parts.append(piece)
+                    print(piece, end="", flush=True)
+                print("\n")
+                answer = "".join(parts).strip()
+            else:
+                answer = chat(cfg.base_url, cfg.model, messages, mock=cfg.mock)
+                print(f"она: {answer}\n")
         except ProviderError as e:
             print(f"ошибка: {e}\n")
             continue
-        print(f"она: {answer}\n")
         memory.add("user", text)
         memory.add("assistant", answer)
 
@@ -96,7 +106,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"url: {cfg.base_url}")
         return 0
     if args.cmd == "chat":
-        return run_chat(cfg)
+        return run_chat(cfg, stream=bool(getattr(args, "stream", False)))
     if args.cmd == "personas":
         for name in list_personas():
             print(name)

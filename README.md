@@ -1,4 +1,4 @@
-﻿# Angela — persona runtime
+# Angela — persona runtime
 
 [![tests](https://github.com/test-or-test/angela/actions/workflows/tests.yml/badge.svg)](https://github.com/test-or-test/angela/actions/workflows/tests.yml)
 
@@ -27,13 +27,14 @@
 ### Core — есть в v0.1
 
 - CLI-диалог и HTTP API (`/health`, `/chat`);
+- стриминг в CLI и SSE `/chat`;
 - любой OpenAI-совместимый провайдер;
 - mock-режим без модели;
 - SQLite-память между запусками;
 - простые факты о человеке;
 - persona pack: промпт, манифест, примеры голоса;
 - `angela.toml` + `angela init`;
-- 63 публичных теста.
+- 65 публичных тестов.
 
 Это можно запустить из этого репозитория.
 
@@ -82,6 +83,12 @@ angela chat
 
 Команды в чате: `/exit`, `/reset`.
 
+Потоковый ответ:
+
+```bash
+angela --mock chat --stream
+```
+
 Без модели, для проверки сборки:
 
 ```bash
@@ -115,6 +122,14 @@ curl http://127.0.0.1:8090/health
 curl -X POST http://127.0.0.1:8090/chat \
   -H "Content-Type: application/json" \
   -d '{"message":"привет"}'
+```
+
+Поток:
+
+```bash
+curl -N -X POST http://127.0.0.1:8090/chat \
+  -H "Content-Type: application/json" \
+  -d '{"message":"привет","stream":true}'
 ```
 
 ## Persona pack
@@ -167,7 +182,7 @@ python -m pytest tests -q
 ```
 
 ```text
-63 passed
+65 passed
 ```
 
 Тесты не требуют личных данных: профили и состояние подменяются временными
@@ -177,6 +192,7 @@ python -m pytest tests -q
 
 - CLI-диалог;
 - HTTP `/health` и `/chat`;
+- стриминг CLI + SSE;
 - SQLite-память + миграция старого JSON;
 - факты о человеке;
 - mock-режим;
@@ -199,6 +215,8 @@ python -m pytest tests -q
 - [x] persona pack;
 - [x] HTTP API;
 - [x] конфиг и `init`;
+- [x] mock-режим и факты;
+- [x] стриминг;
 - [ ] Telegram-адаптер;
 - [ ] RAG-память;
 - [ ] инструменты и плагины;
