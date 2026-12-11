@@ -1,4 +1,4 @@
-# Angela — persona runtime
+﻿# Angela — persona runtime
 
 [![tests](https://github.com/test-or-test/angela/actions/workflows/tests.yml/badge.svg)](https://github.com/test-or-test/angela/actions/workflows/tests.yml)
 
@@ -33,7 +33,7 @@
 - простые факты о человеке;
 - persona pack: промпт, манифест, примеры голоса;
 - `angela.toml` + `angela init`;
-- 62 публичных теста.
+- 63 публичных теста.
 
 Это можно запустить из этого репозитория.
 
@@ -167,7 +167,7 @@ python -m pytest tests -q
 ```
 
 ```text
-62 passed
+63 passed
 ```
 
 Тесты не требуют личных данных: профили и состояние подменяются временными
