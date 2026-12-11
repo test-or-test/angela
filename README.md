@@ -1,4 +1,4 @@
-# Angela — persona runtime
+﻿# Angela — persona runtime
 
 [![tests](https://github.com/test-or-test/angela/actions/workflows/tests.yml/badge.svg)](https://github.com/test-or-test/angela/actions/workflows/tests.yml)
 
