@@ -46,7 +46,7 @@ curl -X POST http://127.0.0.1:8090/chat \
   -d '{"message":"привет"}'
 ```
 
-Данные пишутся в `data/` (в git не попадают). Персона — в
+Данные пишутся в `data/angela.db` (SQLite, в git не попадают). Персона — в
 `personas/<name>/system_prompt.txt`.
 
 ## Архитектура

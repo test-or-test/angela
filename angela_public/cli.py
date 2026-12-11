@@ -6,9 +6,9 @@ import argparse
 import sys
 
 from .config import Config
-from .memory import JsonMemory
 from .persona import persona_dir, system_prompt
 from .provider import ProviderError, chat
+from .store import SqliteMemory
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -23,7 +23,7 @@ def _parser() -> argparse.ArgumentParser:
 
 
 def run_chat(cfg: Config) -> int:
-    memory = JsonMemory(cfg.data_dir, limit=cfg.max_history)
+    memory = SqliteMemory(cfg.data_dir, limit=cfg.max_history)
     system = system_prompt(cfg.persona)
     print(f"persona={cfg.persona} model={cfg.model} url={cfg.base_url}")
     print("команды: /exit, /reset\n")

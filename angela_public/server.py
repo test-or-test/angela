@@ -6,15 +6,15 @@ import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from .config import Config
-from .memory import JsonMemory
 from .persona import system_prompt
 from .provider import ProviderError, chat
+from .store import SqliteMemory
 
 
 class ChatApp:
     def __init__(self, cfg: Config):
         self.cfg = cfg
-        self.memory = JsonMemory(cfg.data_dir, limit=cfg.max_history)
+        self.memory = SqliteMemory(cfg.data_dir, limit=cfg.max_history)
         self.system = system_prompt(cfg.persona)
 
     def answer(self, text: str) -> str:
