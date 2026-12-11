@@ -7,6 +7,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from .config import Config
 from .facts import block as facts_block, extract as extract_facts
+from .mood import Mood
 from .persona import system_with_examples
 from .provider import ProviderError, chat, stream_chat
 from .store import SqliteMemory
@@ -16,15 +17,18 @@ class ChatApp:
     def __init__(self, cfg: Config):
         self.cfg = cfg
         self.memory = SqliteMemory(cfg.data_dir, limit=cfg.max_history)
+        self.mood = Mood.load(self.memory)
         self.base_system = system_with_examples(cfg.persona)
 
     def _messages(self, text: str) -> list[dict]:
         for key, value in extract_facts(text).items():
             self.memory.set_fact(key, value, source="user")
+        self.mood.observe(text)
         system = self.base_system
         fb = facts_block(self.memory.facts)
         if fb:
             system += "\n\n" + fb
+        system += "\n\n" + self.mood.block()
         return [{"role": "system", "content": system}, *self.memory.messages,
                 {"role": "user", "content": text}]
 
@@ -72,7 +76,8 @@ def make_handler(app: ChatApp):
         def do_GET(self):
             if self.path == "/health":
                 self._json(200, {"ok": True, "persona": app.cfg.persona,
-                                 "model": app.cfg.model, "mock": app.cfg.mock})
+                                 "model": app.cfg.model, "mock": app.cfg.mock,
+                                 "mood": app.mood.snapshot()})
             else:
                 self._json(404, {"error": "not found"})
 

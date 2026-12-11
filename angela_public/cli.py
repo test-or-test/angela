@@ -8,6 +8,7 @@ from pathlib import Path
 
 from .config import Config, write_config
 from .facts import block as facts_block, extract as extract_facts
+from .mood import Mood
 from .persona import list_personas, persona_dir, system_with_examples
 from .provider import ProviderError, chat, stream_chat
 from .store import SqliteMemory
@@ -24,6 +25,7 @@ def _parser() -> argparse.ArgumentParser:
     p_init.add_argument("--persona")
     p_init.add_argument("--data-dir")
     p_init.add_argument("--mock", action="store_true")
+    p_init.add_argument("--demo", action="store_true")
     p_init.add_argument("--force", action="store_true")
     sub.add_parser("chat", help="диалог в терминале").add_argument(
         "--stream", action="store_true", help="печатать ответ по токенам")
@@ -36,6 +38,7 @@ def _parser() -> argparse.ArgumentParser:
 
 def run_chat(cfg: Config, stream: bool = False) -> int:
     memory = SqliteMemory(cfg.data_dir, limit=cfg.max_history)
+    mood = Mood.load(memory)
     base_system = system_with_examples(cfg.persona)
     print(f"persona={cfg.persona} model={cfg.model} url={cfg.base_url}"
           + (" mock" if cfg.mock else ""))
@@ -56,7 +59,12 @@ def run_chat(cfg: Config, stream: bool = False) -> int:
             continue
         for key, value in extract_facts(text).items():
             memory.set_fact(key, value, source="user")
-        system = base_system + ("\n\n" + facts_block(memory.facts) if memory.facts else "")
+        mood.observe(text)
+        system = base_system
+        fb = facts_block(memory.facts)
+        if fb:
+            system += "\n\n" + fb
+        system += "\n\n" + mood.block()
         messages = [{"role": "system", "content": system}, *memory.messages,
                     {"role": "user", "content": text}]
         try:
@@ -89,7 +97,8 @@ def main(argv: list[str] | None = None) -> int:
             base_url=(args.base_url or cfg.base_url).rstrip("/"),
             model=args.model or cfg.model,
             persona=args.persona or cfg.persona,
-            data_dir=Path(args.data_dir) if args.data_dir else cfg.data_dir,
+            data_dir=(Path(args.data_dir) if args.data_dir
+                      else (Path("data/demo") if args.demo else cfg.data_dir)),
             max_history=cfg.max_history,
             mock=bool(args.mock or cfg.mock),
         )
@@ -99,6 +108,10 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         write_config(path, cfg)
         cfg.data_dir.mkdir(parents=True, exist_ok=True)
+        if args.demo:
+            from .demo import seed
+            seed(cfg.data_dir)
+            print("demo: data/demo создан")
         print(f"config: {path.resolve()}")
         print(f"data: {cfg.data_dir.resolve()}")
         print(f"persona: {persona_dir(cfg.persona)}")

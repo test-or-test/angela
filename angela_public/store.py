@@ -31,6 +31,12 @@ class SqliteMemory:
             "source TEXT NOT NULL DEFAULT 'user',"
             "updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"
         )
+        self._db.execute(
+            "CREATE TABLE IF NOT EXISTS state ("
+            "key TEXT PRIMARY KEY,"
+            "value TEXT NOT NULL,"
+            "updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"
+        )
         self._db.commit()
         self._migrate_json(data_dir)
 
@@ -102,4 +108,20 @@ class SqliteMemory:
     def clear(self) -> None:
         with self._lock:
             self._db.execute("DELETE FROM messages")
+            self._db.commit()
+
+    def get_state(self, key: str, default=None):
+        with self._lock:
+            row = self._db.execute(
+                "SELECT value FROM state WHERE key=?", (key,)).fetchone()
+        return row[0] if row else default
+
+    def set_state(self, key: str, value: str) -> None:
+        with self._lock:
+            self._db.execute(
+                "INSERT INTO state(key, value, updated_at) VALUES(?, ?, CURRENT_TIMESTAMP) "
+                "ON CONFLICT(key) DO UPDATE SET value=excluded.value, "
+                "updated_at=CURRENT_TIMESTAMP",
+                (key, str(value)),
+            )
             self._db.commit()
