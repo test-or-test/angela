@@ -49,6 +49,23 @@ curl -X POST http://127.0.0.1:8090/chat \
 Данные пишутся в `data/angela.db` (SQLite, в git не попадают). Персона — в
 `personas/<name>/system_prompt.txt`.
 
+Список персон:
+
+```bash
+angela personas
+```
+
+Своя персона — папка:
+
+```text
+personas/my-name/
+  persona.json        имя, описание, язык, голос
+  system_prompt.txt   характер
+  examples.jsonl      примеры голоса (user/assistant)
+```
+
+Затем `ANGELA_PERSONA=my-name`.
+
 ## Архитектура
 
 Слои контекста: стабильное ядро → состояние → память → история → напоминание.

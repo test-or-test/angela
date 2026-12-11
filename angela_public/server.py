@@ -6,7 +6,7 @@ import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from .config import Config
-from .persona import system_prompt
+from .persona import system_with_examples
 from .provider import ProviderError, chat
 from .store import SqliteMemory
 
@@ -15,7 +15,7 @@ class ChatApp:
     def __init__(self, cfg: Config):
         self.cfg = cfg
         self.memory = SqliteMemory(cfg.data_dir, limit=cfg.max_history)
-        self.system = system_prompt(cfg.persona)
+        self.system = system_with_examples(cfg.persona)
 
     def answer(self, text: str) -> str:
         messages = [{"role": "system", "content": self.system}, *self.memory.messages,

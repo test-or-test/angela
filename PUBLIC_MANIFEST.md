@@ -42,7 +42,8 @@
 | `game/` | later | Fallout bridge, experimental |
 | `tools/status_server` | ready | read-only статус, без SSH-пуша |
 | `angela_public/` | ready | запускаемое CLI v0.1: провайдер, персона, SQLite, HTTP |
-| `tests/` | ready | 55 публичных тестов |
+| `personas/` | ready | persona pack: промпт, манифест, примеры |
+| `tests/` | ready | 57 публичных тестов |
 
 ## Как снимать заглушку
 
