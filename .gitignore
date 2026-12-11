@@ -10,6 +10,7 @@
 *.jsonl
 profiles/
 memory/
+data/
 logs/
 creative/
 interest_space/

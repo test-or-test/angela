@@ -1,4 +1,4 @@
-# Angela — public skeleton
+# Angela — public runtime (v0.1)
 
 **LLM-агент с характером, памятью, состоянием и инструментами.**
 Публичная, очищенная версия проекта. Полный рабочий рантайм остаётся локально.
@@ -12,6 +12,29 @@
 `tools/status_server`. Полный список — в [PUBLIC_MANIFEST.md](PUBLIC_MANIFEST.md).
 
 Остальное — заглушки в `stubs/`. Они заменяются по одной, когда модуль очищен.
+
+## Быстрый старт v0.1
+
+Уже есть запускаемое ядро: CLI, провайдер, персона, JSON-память.
+
+```bash
+pip install -e .
+angela init
+```
+
+Настрой провайдера (любой OpenAI-совместимый сервер):
+
+```bash
+export ANGELA_BASE_URL=http://127.0.0.1:8080/v1
+export ANGELA_MODEL=local
+export ANGELA_PERSONA=default
+angela chat
+```
+
+Команды в чате: `/exit`, `/reset`.
+
+Данные пишутся в `data/` (в git не попадают). Персона — в
+`personas/<name>/system_prompt.txt`.
 
 ## Архитектура
 
@@ -37,7 +60,8 @@ python -m pytest tests -q
 
 ## Статус
 
-Skeleton. Модули подключаются по одному: `stub → ready`.
+v0.1: есть запускаемое ядро (CLI + провайдер + персона + JSON-память).
+Остальные модули подключаются по одному: `stub → ready`.
 
 ## Лицензия
 
