@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Конфиг v0.2: angela.toml + переменные окружения (env главнее)."""
+"""Конфиг v0.1: angela.toml + переменные окружения (env главнее)."""
 from __future__ import annotations
 
 import os

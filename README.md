@@ -1,5 +1,7 @@
 # Angela — persona runtime
 
+[![tests](https://github.com/test-or-test/angela/actions/workflows/tests.yml/badge.svg)](https://github.com/test-or-test/angela/actions/workflows/tests.yml)
+
 **LLM-агент с характером, памятью и собственным голосом.**
 Не «ещё один чат-бот»: интересен слой вокруг модели — персона, состояние,
 память, контекст и наблюдаемость.
