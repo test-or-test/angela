@@ -57,7 +57,7 @@
 ## Быстрый старт
 
 ```bash
-git clone <repo>
+git clone https://github.com/test-or-test/angela.git
 cd angela
 pip install -e .
 
