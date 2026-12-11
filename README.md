@@ -186,6 +186,24 @@ CLI / HTTP
 история → напоминание. Подробнее — [ARCHITECTURE.md](ARCHITECTURE.md),
 кейс — [PORTFOLIO.md](PORTFOLIO.md).
 
+## Структура репозитория
+
+```text
+angela_public/   запускаемое ядро: CLI, HTTP, провайдер, SQLite, факты
+personas/        persona packs
+docs/            API и обложка
+tests/           публичные тесты
+modules/         очищенные модули (часть — готовые интерфейсы)
+telegram/        публичный поток хода, не полный транспорт
+angela_core/     публичная часть ядра личности
+stubs/           описание того, что осталось в приватном рантайме
+tools/           status server
+```
+
+Важно: `stubs/` — это **не рабочий код**, а карта недостающих частей.
+Живой запуск идёт через `angela_public/`; `telegram/` и `modules/`
+показывают интерфейсы, но не заменяют `angela_public`.
+
 ## Тесты
 
 ```bash
