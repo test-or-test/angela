@@ -117,6 +117,8 @@ angela --mock chat
 angela serve --port 8090
 ```
 
+Полное описание — [docs/API.md](docs/API.md).
+
 ```bash
 curl http://127.0.0.1:8090/health
 curl -X POST http://127.0.0.1:8090/chat \
@@ -131,6 +133,15 @@ curl -N -X POST http://127.0.0.1:8090/chat \
   -H "Content-Type: application/json" \
   -d '{"message":"привет","stream":true}'
 ```
+
+## Docker
+
+```bash
+docker compose up --build
+```
+
+По умолчанию контейнер поднимается в `ANGELA_MOCK=1` и не требует модели.
+Для реальной модели поменяй окружение в `docker-compose.yml`.
 
 ## Persona pack
 
@@ -193,6 +204,7 @@ python -m pytest tests -q
 - CLI-диалог;
 - HTTP `/health` и `/chat`;
 - стриминг CLI + SSE;
+- Docker / compose;
 - SQLite-память + миграция старого JSON;
 - факты о человеке;
 - mock-режим;
@@ -217,10 +229,10 @@ python -m pytest tests -q
 - [x] конфиг и `init`;
 - [x] mock-режим и факты;
 - [x] стриминг;
+- [x] Docker / compose;
 - [ ] Telegram-адаптер;
 - [ ] RAG-память;
 - [ ] инструменты и плагины;
-- [ ] Docker / compose;
 - [ ] CI и публикация пакета.
 
 ## Приватность
