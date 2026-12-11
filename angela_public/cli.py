@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 from pathlib import Path
 
@@ -34,6 +35,9 @@ def _parser() -> argparse.ArgumentParser:
     p_serve = sub.add_parser("serve", help="HTTP API")
     p_serve.add_argument("--host", default="127.0.0.1")
     p_serve.add_argument("--port", type=int, default=8090)
+    p_tg = sub.add_parser("telegram", help="Telegram-бот через Bot API")
+    p_tg.add_argument("--token", default=os.getenv("ANGELA_TELEGRAM_TOKEN", ""))
+    p_tg.add_argument("--allow", default=os.getenv("ANGELA_TELEGRAM_ALLOW", ""))
     return p
 
 
@@ -141,6 +145,12 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "serve":
         from .server import serve
         serve(cfg, host=args.host, port=args.port)
+        return 0
+    if args.cmd == "telegram":
+        from .server import ChatApp
+        from .telegram_adapter import TelegramBot
+        allow = {int(x) for x in args.allow.replace(",", " ").split() if x.strip().isdigit()}
+        TelegramBot(args.token, ChatApp(cfg), allow=allow).run()
         return 0
     _parser().print_help()
     return 2
