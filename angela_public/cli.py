@@ -14,7 +14,7 @@ from .persona import list_personas, persona_dir, system_with_examples
 from .provider import ProviderError, chat, stream_chat
 from .rag import RagStore
 from .store import SqliteMemory
-from .tools import ToolBox
+from .tools import ToolBox, strip_markers, take_tool_call
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -100,11 +100,25 @@ def run_chat(cfg: Config, stream: bool = False) -> int:
                 parts = []
                 for piece in stream_chat(cfg.base_url, cfg.model, messages, mock=cfg.mock):
                     parts.append(piece)
-                    print(piece, end="", flush=True)
+                    safe = strip_markers(piece)
+                    print(safe, end="", flush=True)
                 print("\n")
-                answer = "".join(parts).strip()
+                answer = strip_markers("".join(parts)).strip()
             else:
                 answer = chat(cfg.base_url, cfg.model, messages, mock=cfg.mock)
+                for _ in range(2):
+                    _clean, name, arg = take_tool_call(answer)
+                    if not name:
+                        break
+                    result = tools.run(name, arg)
+                    messages += [
+                        {"role": "assistant", "content": answer},
+                        {"role": "system", "content": f"РЕЗУЛЬТАТ ИНСТРУМЕНТА {name}:\n{result}"},
+                    ]
+                    answer = chat(cfg.base_url, cfg.model, messages, mock=cfg.mock)
+                    if not answer:
+                        answer = result
+                answer = strip_markers(answer)
                 print(f"она: {answer}\n")
         except ProviderError as e:
             print(f"ошибка: {e}\n")

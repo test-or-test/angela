@@ -43,3 +43,7 @@ def take_tool_call(text: str):
         return text, None, None
     clean = _MARK.sub("", text).strip()
     return clean, m.group(1), (m.group(2) or "").strip()
+
+
+def strip_markers(text: str) -> str:
+    return _MARK.sub("", text or "").strip()

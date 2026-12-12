@@ -16,7 +16,7 @@ from .persona import system_with_examples
 from .provider import ProviderError, chat, stream_chat
 from .rag import RagStore
 from .store import SqliteMemory
-from .tools import ToolBox, take_tool_call
+from .tools import ToolBox, take_tool_call, strip_markers
 
 
 @dataclass
@@ -121,8 +121,10 @@ class ChatApp:
             parts = []
             for piece in stream_chat(self.cfg.base_url, self.cfg.model, messages,
                                      mock=self.cfg.mock):
-                parts.append(piece)
-                yield piece
+                safe = strip_markers(piece)
+                if safe:
+                    parts.append(safe)
+                    yield safe
             self._remember(text, "".join(parts).strip(), st)
 
     def remember(self, user_id, text: str) -> None:
