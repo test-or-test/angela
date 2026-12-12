@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Конфиг v0.1: angela.toml + переменные окружения (env главнее)."""
+"""Конфиг v0.2: angela.toml + переменные окружения (env главнее)."""
 from __future__ import annotations
 
 import os
@@ -16,6 +16,8 @@ class Config:
     data_dir: Path
     max_history: int = 40
     mock: bool = False
+    http_token: str = ""
+    max_body: int = 65536
 
     @classmethod
     def from_env(cls, path: str | Path | None = None) -> "Config":
@@ -39,6 +41,8 @@ class Config:
                 "ANGELA_MAX_HISTORY", str(file_cfg.get("max_history", 40)))),
             mock=str(os.getenv("ANGELA_MOCK", file_cfg.get("mock", False))).lower()
             in ("1", "true", "yes", "on"),
+            http_token=os.getenv("ANGELA_HTTP_TOKEN", ""),
+            max_body=int(os.getenv("ANGELA_MAX_BODY", "65536")),
         )
 
 

@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 from angela_public.facts import block, extract
 
 
@@ -15,4 +15,4 @@ def test_explicit_remember():
 
 def test_block_is_honest():
     text = block([{"key": "name", "value": "Алекс"}])
-    assert "из его слов" in text
+    assert "НЕДОВЕРЕННЫЕ" in text

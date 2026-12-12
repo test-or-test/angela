@@ -104,6 +104,16 @@ class SqliteMemory:
                 (role, content),
             )
             self._db.commit()
+            # Не даём базе расти бесконечно: держим запас в 20x от окна.
+            keep = max(self.limit * 20, 200)
+            count = self._db.execute("SELECT COUNT(*) FROM messages").fetchone()[0]
+            if count > keep:
+                self._db.execute(
+                    "DELETE FROM messages WHERE id NOT IN "
+                    "(SELECT id FROM messages ORDER BY id DESC LIMIT ?)",
+                    (keep,),
+                )
+                self._db.commit()
 
     def clear(self) -> None:
         with self._lock:

@@ -48,7 +48,7 @@ class TelegramBot:
         if self.allow and user not in self.allow:
             self.send(chat, "Это приватный экземпляр. Доступ закрыт.")
             return None
-        answer = self.app.answer(text)
+        answer = self.app.answer(text, user_id=str(user or chat))
         self.send(chat, answer)
         return answer
 

@@ -10,6 +10,15 @@ data/angela.db      SQLite: история, факты, mood, RAG-заметки
 
 Появляется после первого `angela chat` / `angela serve`.
 
+## Пользователи
+
+```text
+data/users/<user_id>/angela.db
+```
+
+Отдельная история, факты, mood и RAG для каждого `user_id`.
+`local` использует `data/angela.db` для обратной совместимости.
+
 ## Demo
 
 ```bash
