@@ -43,7 +43,7 @@
 | `tools/status_server` | ready | read-only статус, без SSH-пуша |
 | `angela_public/` | ready | запускаемое CLI v0.2: провайдер, персона, SQLite, HTTP |
 | `personas/` | ready | persona pack: промпт, манифест, примеры |
-| `tests/` | ready | 78 публичных тестов |
+| `tests/` | ready | 79 публичных тестов |
 
 ## Как снимать заглушку
 
