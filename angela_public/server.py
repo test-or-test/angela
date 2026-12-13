@@ -16,6 +16,7 @@ from .persona import system_with_examples
 from .provider import ProviderError, chat, stream_chat
 from .rag import RagStore
 from .store import SqliteMemory
+from .social import SocialState
 from .tools import ToolBox, take_tool_call, strip_markers
 
 
@@ -27,6 +28,7 @@ class _UserState:
     mood: Mood
     rag: RagStore
     tools: ToolBox
+    social: SocialState
     lock: threading.Lock = field(default_factory=threading.Lock)
 
 
@@ -58,6 +60,7 @@ class ChatApp:
                     mood=Mood.load(memory),
                     rag=rag,
                     tools=ToolBox(rag),
+                    social=SocialState(data_dir),
                 )
             return self._states[uid]
 
@@ -83,6 +86,9 @@ class ChatApp:
             st.memory.set_fact(key, value, source="user")
         st.mood.observe(text)
         system = self.base_system
+        sb = st.social.block(st.uid)
+        if sb:
+            system += "\n\n" + sb
         fb = facts_block(st.memory.facts)
         if fb:
             system += "\n\n" + fb
@@ -97,6 +103,8 @@ class ChatApp:
     def answer(self, text: str, user_id="local") -> str:
         st = self.state(user_id)
         with st.lock:
+            st.social.observe(user_id, text, self.cfg.base_url,
+                              self.cfg.model, mock=self.cfg.mock)
             messages = self._messages(text, st)
             reply = chat(self.cfg.base_url, self.cfg.model, messages, mock=self.cfg.mock)
             for _ in range(2):
@@ -117,6 +125,8 @@ class ChatApp:
     def stream(self, text: str, user_id="local"):
         st = self.state(user_id)
         with st.lock:
+            st.social.observe(user_id, text, self.cfg.base_url,
+                              self.cfg.model, mock=self.cfg.mock)
             messages = self._messages(text, st)
             parts = []
             for piece in stream_chat(self.cfg.base_url, self.cfg.model, messages,
