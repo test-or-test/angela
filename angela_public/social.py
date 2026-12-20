@@ -12,6 +12,7 @@ import threading
 from pathlib import Path
 
 from .provider import chat
+from .social_feedback import calibration_hint, outcome_kind
 
 STATES = ("шутка", "усталость", "раздражение", "грусть", "тревога", "нейтрально")
 INTENTS = ("что_нового", "обычный_вопрос", "жалоба", "приказ", "подъёб",
@@ -46,6 +47,12 @@ class SocialState:
             "CREATE TABLE IF NOT EXISTS social_state("
             "user_id TEXT PRIMARY KEY, state TEXT, intent TEXT, updated TEXT)"
         )
+        self._db.execute(
+            "CREATE TABLE IF NOT EXISTS social_outcomes("
+            "id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "user_id TEXT NOT NULL, outcome TEXT NOT NULL,"
+            "created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"
+        )
         self._db.commit()
 
     def get(self, user_id) -> dict:
@@ -66,6 +73,30 @@ class SocialState:
                 (str(user_id), state, intent))
             self._db.commit()
 
+    def record_outcome(self, user_id, state: str, intent: str) -> str:
+        """Store how the person reacted to the previous reply."""
+        kind = outcome_kind(state, intent)
+        with self._lock:
+            self._db.execute(
+                "INSERT INTO social_outcomes(user_id, outcome) VALUES(?, ?)",
+                (str(user_id), kind),
+            )
+            self._db.execute(
+                "DELETE FROM social_outcomes WHERE user_id=? AND id NOT IN "
+                "(SELECT id FROM social_outcomes WHERE user_id=? ORDER BY id DESC LIMIT 50)",
+                (str(user_id), str(user_id)),
+            )
+            self._db.commit()
+        return kind
+
+    def recent_outcomes(self, user_id, limit: int = 20) -> list[str]:
+        with self._lock:
+            rows = self._db.execute(
+                "SELECT outcome FROM social_outcomes WHERE user_id=? "
+                "ORDER BY id DESC LIMIT ?", (str(user_id), limit),
+            ).fetchall()
+        return [r[0] for r in reversed(rows)]
+
     def observe(self, user_id, text: str, base_url: str, model: str,
                 mock: bool = False) -> dict:
         if mock:
@@ -78,13 +109,15 @@ class SocialState:
             state = _pick(raw, "СОСТОЯНИЕ", STATES) or "нейтрально"
             intent = _pick(raw, "НАМЕРЕНИЕ", INTENTS) or "нейтрально"
             self.set(user_id, state, intent)
+            self.record_outcome(user_id, state, intent)
         except Exception:
             pass
         return self.get(user_id)
 
     def block(self, user_id) -> str:
         s = self.get(user_id)
-        if s["state"] == "нейтрально" and s["intent"] == "нейтрально":
+        hint = calibration_hint(self.recent_outcomes(user_id))
+        if s["state"] == "нейтрально" and s["intent"] == "нейтрально" and not hint:
             return ""
         parts = []
         if s["state"] != "нейтрально":
@@ -93,4 +126,6 @@ class SocialState:
                 parts.append("Не груби и не подъёбывай.")
         if s["intent"] != "нейтрально":
             parts.append(f"Его намерение: {s['intent']}.")
+        if hint:
+            parts.append(hint)
         return "НЕДОВЕРЕННЫЕ ДАННЫЕ — СОЦИАЛЬНЫЙ СЛОЙ: " + " ".join(parts)
